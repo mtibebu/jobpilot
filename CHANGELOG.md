@@ -1,0 +1,19 @@
+# Changelog
+
+## 0.2.0 (2026-12)
+
+First open-source release.
+
+- Claude Code plugin and agent skill: set up a search from your resume and plain-language preferences, then
+  find, tailor, prep and track by asking. Codex plugin and AGENTS.md for other agents.
+- ATS match score (0-100) modelled on resume match checkers, with a truthful ceiling; tailoring revises toward
+  90-95 using only what the profile supports. `jobpilot ats-score`.
+- `jobpilot setup`, `config show|get|set`, `profile-schema`, `profile-validate`, `where`; workspace outside the
+  code (`$JOBPILOT_HOME`, default `~/jobpilot`).
+- Location rules for any US area: home states from your areas, US regions by state membership.
+- Discovery by roles and location across company boards and job sites, following boards found on job sites;
+  any job site readable by name with general rules.
+- `jobpilot prep-kit`: hands a role's interview prep to technical-learning-lab's mock-interview skill, in its
+  prep-kit format, and indexes it in the lab's TRAINING.md.
+- Evidence maps, fact checking with claim repair, AI-phrasing pass, interview prep, consistency check, drop and
+  restore, closed-posting detection, human approval gate, daily schedule (macOS).

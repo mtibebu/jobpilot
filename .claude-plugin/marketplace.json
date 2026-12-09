@@ -1,0 +1,20 @@
+{
+  "name": "jobpilot",
+  "owner": {
+    "name": "Mesfin Tibebu",
+    "url": "https://github.com/mtibebu"
+  },
+  "metadata": {
+    "description": "JobPilot: open-source AI job search with a human approval gate",
+    "version": "0.2.0"
+  },
+  "plugins": [
+    {
+      "name": "jobpilot",
+      "source": "./",
+      "description": "Open-source AI job search: set up from your resume and plain-language preferences, find matching jobs, tailor truthful applications to a 90-95 ATS match, prep interviews, track everything. You approve every submission.",
+      "category": "productivity",
+      "version": "0.2.0"
+    }
+  ]
+}

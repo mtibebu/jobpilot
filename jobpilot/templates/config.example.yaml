@@ -1,0 +1,102 @@
+# JobPilot settings. Easiest: tell your AI assistant what you want and let it run `jobpilot setup ...`,
+# or run it yourself (`jobpilot setup --help`). Every setting is also editable here.
+# Secrets come from environment variables (ANTHROPIC_API_KEY), never this file.
+
+data_dir: ./data                     # tracker database, tailored applications, browser profile
+profile_path: ./data/profile.yaml    # facts from your resume: the only source tailoring may draw on
+
+# Optional base resumes. Tailoring starts from the one whose keywords best match the job title.
+resume_variants: []
+#  - name: ml-engineer
+#    path: ./data/resumes/my-ml-engineer-resume.docx
+#    keywords: [machine learning, ml, engineer]
+
+# Where model calls go.
+#   api          Anthropic API with ANTHROPIC_API_KEY. Needed for `jobpilot agent`.
+#   claude_code  Your own Claude subscription through the Claude Code CLI (`claude -p`): install Claude Code,
+#                run `claude` and /login once. Counts against your plan's limits. Personal use only.
+llm:
+  backend: api
+  claude_path: claude
+  timeout_s: 600
+  concurrency: 2
+
+models:
+  screen: claude-haiku-5-5    # cheap first-pass scoring
+  score: claude-sonnet-5-5    # skill-match scoring
+  tailor: claude-opus-5-5     # resume, cover letter, fact check, ATS pass
+  agent: claude-sonnet-5-5    # the `jobpilot agent` loop
+
+targets:
+  roles: []                  # e.g. [Machine Learning Engineer, Solutions Architect]
+  location:
+    enforce: true
+    onsite_areas: []         # where on-site/hybrid works for you, e.g. ["Austin, TX", "Round Rock, TX"]
+    allow_us_remote: true    # fully remote anywhere in the US
+    home_states: []          # remote limited to these states is OK too; empty = the states of onsite_areas
+    keep_unclear: true       # keep (flagged) jobs whose location even Claude can't pin down
+  clearance:
+    held: none               # none | public_trust | secret | top_secret | ts_sci
+    enforce: true
+  exclude_companies: []      # exact names you never want to see
+  exclude_keywords: []       # postings containing these are dropped before any model call
+  preferences:               # these raise a job's rank; they don't filter (except exclude_company_types)
+    preferred_company_types: []   # ai_lab, ai_startup, big_tech, enterprise, consulting, academia, government
+    exclude_company_types: []     # HARD exclusion, e.g. [consulting]
+    preferred_industries: []      # finance, healthcare, high_tech, public_sector, education
+    preferred_min_base_usd: 0     # e.g. 180000; 0 = no pay preference. Unposted pay isn't penalized
+    prefer_rsus: false
+    weights: {company_type: 8, industry: 5, base_pay: 6, rsus: 4, unknown_pay: 0}
+
+matching:
+  prefilter_min: 0.15        # keyword overlap needed before a model call
+  shortlist_min: 70          # match score (0-100) needed to be shortlisted
+
+# Company job boards read through their public APIs (Greenhouse, Lever, Ashby). A STARTING list: JobPilot
+# also follows any board a job site leads it to. Find a company's: jobpilot find-board "Company"
+companies: []
+#  - {name: Anthropic, ats: greenhouse, slug: anthropic}
+#  - {name: OpenAI, ats: ashby, slug: openai}
+
+discovery:
+  role_searches: true        # search job sites by your roles x locations
+  role_search_boards: [builtin, linkedin, lennysjobs, wellfound]   # lennysjobs = TrueUp; also: indeed
+  wellfound_roles: []        # Wellfound's own role pages, e.g. [machine-learning-engineer, solutions-architect]
+  trueup_locations: []       # options to tick in TrueUp's Location filter; empty = first area + Remote
+  search_terms: []           # empty = targets.roles
+  posted_within_days: 14
+  follow_found_boards: true
+  max_followed_boards: 300
+  skip_out_of_area: true     # don't store postings clearly outside your locations
+
+# Job sites read in JobPilot's own browser (read-only, at a person's pace). Any site works: name it and
+# paste a search URL with your filters set. See README: Adding job boards.
+browser_boards: {}
+#  builtin: ["https://builtin.com/jobs/remote?search=machine+learning"]
+#  techstars: ["https://jobs.techstars.com/jobs?q=machine+learning"]
+
+browser:
+  channel: chrome            # your installed Chrome; remove to use Playwright's Chromium
+  max_scroll_rounds: 10
+  challenge_wait_s: 300      # time you get to clear a verification check or sign in
+  title_keywords: []
+
+tailoring:
+  auto_revise_style: true    # rewrite stock AI phrasing
+  auto_fix_claims: true      # one repair round for fact-check findings
+  max_summary_words: 60
+  ats_optimize: true         # revise toward the ATS band using only what your profile supports
+  ats_target_low: 90
+  ats_target_high: 95
+  ats_max_rounds: 2
+  extra_ai_phrases: []
+  public_dir: ./data/public  # LinkedIn PDF, portfolio pages for `jobpilot consistency`
+
+interview:
+  lab_dir:                   # your technical-learning-lab clone: `jobpilot prep-kit` hands each job's prep kit to
+                             # its mock-interview skill (github.com/mtibebu/technical-learning-lab)
+
+submission:
+  mode: fill_and_pause       # fill_and_pause: you click Submit | approve_then_click: JobPilot clicks after approval
+  headless: false
+  slow_mo_ms: 250

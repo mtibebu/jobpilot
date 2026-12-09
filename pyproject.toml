@@ -1,0 +1,50 @@
+[project]
+name = "jobpilot"
+version = "0.2.0"
+description = "Open-source AI job search agent: find matching roles, tailor truthful applications to a 90-95 ATS match, approve every submission, track everything."
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Mesfin Tibebu"}]
+keywords = ["job-search", "resume", "ats", "cover-letter", "claude", "agent", "greenhouse", "lever", "ashby"]
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Environment :: Console",
+  "Intended Audience :: End Users/Desktop",
+]
+requires-python = ">=3.11"
+dependencies = [
+  "anthropic>=0.60",
+  "httpx>=0.27",
+  "pydantic>=2.7",
+  "typer>=0.12",
+  "pyyaml>=6",
+  "fastapi>=0.110",
+  "jinja2>=3.1",
+  "uvicorn>=0.29",
+  "python-docx>=1.1",
+  "pypdf>=4",
+  "playwright>=1.45",
+  "ruamel.yaml>=0.18",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "respx>=0.21"]
+
+[project.urls]
+Homepage = "https://github.com/mtibebu/jobpilot"
+Documentation = "https://github.com/mtibebu/jobpilot/blob/main/docs/GUIDE.md"
+Issues = "https://github.com/mtibebu/jobpilot/issues"
+
+[project.scripts]
+jobpilot = "jobpilot.cli:app"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["jobpilot*"]
+
+[tool.setuptools.package-data]
+jobpilot = ["web/templates/*.html", "templates/*.yaml"]

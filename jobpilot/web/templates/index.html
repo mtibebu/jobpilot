@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block body %}
+<p class="stats muted">{% for k, v in stats.items() %}<span>{{ k.replace('_',' ') }} <b>{{ v }}</b></span>{% endfor %}</p>
+<div class="board">
+{% for name, rows in cols %}
+  <div class="col">
+    <h3>{{ name }} · {{ rows|length }}</h3>
+    {% for r in rows %}
+    <div class="card">
+      {% if r.rank is not none %}<span class="rank">{{ '%.0f'|format(r.rank) }}</span>{% endif %}
+      <a href="/job?key={{ r.key|urlencode }}">{{ r.title }}</a>
+      <div class="muted" style="font-size:13px">{{ r.company }}{% if r.location %} · {{ r.location[:40] }}{% endif %}</div>
+      {% if r.status == 'pending_approval' %}<span class="pill blocker">awaiting you</span>{% endif %}
+    </div>
+    {% else %}<p class="muted" style="font-size:13px">—</p>{% endfor %}
+  </div>
+{% endfor %}
+</div>
+<section style="margin-top:20px">
+  <h2>Recent activity</h2>
+  <table>{% for e in events %}<tr><td class="muted" style="white-space:nowrap">{{ e.created_at[:16].replace('T',' ') }}</td>
+  <td>{{ e.kind }}</td><td class="muted">{{ e.job_key or '' }}</td><td>{{ (e.detail or '')[:140] }}</td></tr>{% endfor %}</table>
+</section>
+{% endblock %}

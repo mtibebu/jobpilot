@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block body %}
+<h1 style="font-size:22px;margin:0 0 4px">{{ job.title }}</h1>
+<p class="muted" style="margin:0 0 16px">{{ job.company }} · {{ job.location }} · {{ job.salary or 'pay not posted' }} ·
+  <a href="{{ job.url }}" target="_blank" rel="noopener">posting</a> · <b>{{ status.value.replace('_',' ') }}</b></p>
+
+<div class="grid2">
+<div>
+  {% if packet %}
+  <section>
+    <h2>Application packet</h2>
+    {% if blockers %}
+      <p class="blocker"><b>Fix before approving:</b></p>
+      <ul class="blocker">{% for b in blockers %}<li>{{ b }}</li>{% endfor %}</ul>
+    {% elif status.value in ['tailored', 'pending_approval'] %}
+      <p class="good">No blockers. Read everything below, then approve.</p>
+    {% endif %}
+    <p class="muted" style="font-size:13px">Files: <code>{{ resume_file }}</code><br>Content hash <code>{{ hash[:16] }}</code></p>
+    {% if packet.warnings %}
+      <p class="blocker" style="margin-bottom:4px"><b>Review notes</b> <span class="muted">(don't block approval)</span></p>
+      <ul style="margin-top:0">{% for w in packet.warnings %}<li>{{ w }}</li>{% endfor %}</ul>
+    {% endif %}
+    <h3 style="font-size:14px">Resume</h3><pre>{{ packet.resume_markdown }}</pre>
+    <h3 style="font-size:14px;margin-top:18px">Cover letter</h3><pre>{{ packet.cover_letter }}</pre>
+  </section>
+
+  <section>
+    <h2>Form answers</h2>
+    {% if packet.field_plan %}
+    <table>
+    {% for f in packet.field_plan %}
+      <tr><td style="width:40%">{{ f.label }}{% if f.required %} <span class="muted">*</span>{% endif %}</td>
+      <td>{% if f.value == NEEDS_INPUT %}
+        <form method="post" action="/answer" class="row">
+          <input type="hidden" name="key" value="{{ key }}"><input type="hidden" name="token" value="{{ csrf }}">
+          <input type="hidden" name="selector" value="{{ f.selector }}">
+          {% if f.options %}<select name="value">{% for o in f.options %}<option>{{ o }}</option>{% endfor %}</select>
+          {% else %}<input name="value" placeholder="Your answer" style="min-width:240px">{% endif %}
+          <button class="secondary">Save</button></form>
+      {% else %}{{ f.value }}{% endif %}</td></tr>
+    {% endfor %}
+    </table>
+    {% else %}<p class="muted">No form plan yet. Run <code>jobpilot prepare '{{ key }}'</code> so the exact answers become part of what you approve.</p>{% endif %}
+  </section>
+
+  {% if status.value in ['tailored','pending_approval'] %}
+  <section>
+    <h2>Decision</h2>
+    <div class="row">
+      <form method="post" action="/approve" class="row">
+        <input type="hidden" name="key" value="{{ key }}"><input type="hidden" name="token" value="{{ csrf }}">
+        <input type="hidden" name="content_hash" value="{{ hash }}">
+        <input name="note" placeholder="Note (optional)">
+        <button {% if blockers %}disabled title="Resolve blockers first" style="opacity:.5"{% endif %}>Approve this exact packet</button>
+      </form>
+      <form method="post" action="/reject" class="row">
+        <input type="hidden" name="key" value="{{ key }}"><input type="hidden" name="token" value="{{ csrf }}">
+        <input name="note" placeholder="Reason"><button class="secondary">Reject</button>
+      </form>
+    </div>
+  </section>
+  {% elif status.value == 'approved' %}
+  <section><h2>Approved</h2><p>Submit from your terminal (it fills the form in a visible browser and asks once more):</p>
+    <pre>jobpilot submit '{{ key }}'</pre></section>
+  {% endif %}
+  {% endif %}
+
+  {% if packet and packet.ats_report %}{% set ats = packet.ats_report %}
+  <section>
+    <h2>ATS match <span class="{{ 'good' if ats.score >= ats.target_low else 'blocker' if ats.score >= ats.target_low - 10 else 'bad' }}">{{ ats.score }}</span><span class="muted">/100</span></h2>
+    <p class="muted" style="font-size:13px">Target {{ ats.target_low }}-{{ ats.target_high }}{% if ats.ceiling < 100 %} · truthful ceiling {{ ats.ceiling }} (skills your profile doesn't show are never added){% endif %}</p>
+    <table>{% for c in ats.categories %}<tr><td style="width:30%">{{ c.name }}</td><td style="width:14%">{{ '%.1f' % c.points }} / {{ '%.0f' % c.max_points }}</td><td class="muted">{{ c.notes|join('; ') }}</td></tr>{% endfor %}</table>
+    {% if ats.missing_unsupported %}<p class="muted" style="font-size:13px">Not in your profile: {{ ats.missing_unsupported|join(', ') }}</p>{% endif %}
+    {% if ats.fixes %}<ul style="margin-top:4px">{% for f in ats.fixes[:6] %}<li>{{ f }}</li>{% endfor %}</ul>{% endif %}
+  </section>
+  {% endif %}
+
+  {% if packet and packet.evidence_map %}
+  <section>
+    <h2>Evidence map</h2>
+    <p class="muted" style="font-size:13px">What this job screens for, and your proof. Keep these names and numbers the same in interviews.</p>
+    <table>
+    {% for r in packet.evidence_map %}
+      <tr><td style="width:34%"><span class="{{ 'good' if r.status == 'covered' else 'bad' if r.status == 'gap' else 'blocker' }}">{{ {'covered':'✓','partial':'~','gap':'✗'}[r.status] }}</span>
+        {{ r.requirement }} <span class="muted">({{ r.priority }})</span></td>
+      <td>{% for e in r.evidence %}<div><b>{{ e.source }}</b>: {{ e.action }}{% if e.outcome %} <i>→ {{ e.outcome }}</i>{% endif %}{% if e.verification %} <span class="muted">[{{ e.verification }}]</span>{% endif %}</div>{% else %}<span class="muted">No evidence in your profile</span>{% endfor %}</td></tr>
+    {% endfor %}
+    </table>
+    {% if packet.profile_suggestions %}
+      <p style="margin-bottom:4px"><b>Worth adding to profile.yaml, only if true</b></p>
+      <ul style="margin-top:0">{% for x in packet.profile_suggestions %}<li>{{ x }}</li>{% endfor %}</ul>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <section><h2>Posting</h2><pre>{{ job.description[:12000] }}</pre></section>
+</div>
+
+<div>
+  {% if match %}
+  <section>
+    <h2>Match · {{ match.score }} <span class="muted">→ rank {{ match.final_rank }}</span></h2>
+    <p>{{ match.rationale }}</p>
+    <p>{% for n in match.preference_notes %}<span class="pill">{{ n }}</span>{% endfor %}</p>
+    <p class="muted" style="font-size:13px">{{ match.company_type.replace('_',' ') }} · {{ match.industry.replace('_',' ') }} · equity: {{ match.equity }} · seniority: {{ match.seniority_fit }}{% if match.location_fit and match.location_fit != 'unknown' %} · location: <span class="{{ 'good' if match.location_fit == 'eligible' else 'bad' if match.location_fit == 'ineligible' else 'blocker' }}">{{ match.location_fit }}</span>{% if match.location_note %} ({{ match.location_note }}){% endif %}{% endif %}{% if match.clearance and match.clearance not in ['unknown', 'none'] %} · clearance: <span class="{{ 'bad' if match.clearance == 'active' else 'blocker' }}">{{ match.clearance }}{% if match.clearance_level %} {{ match.clearance_level }}{% endif %}</span>{% endif %}</p>
+    <p><b>Matched</b><br>{% for s in match.matched_skills %}<span class="pill good">{{ s }}</span>{% endfor %}</p>
+    <p><b>Gaps</b><br>{% for s in match.missing_skills %}<span class="pill bad">{{ s }}</span>{% endfor %}</p>
+    {% if match.red_flags %}<p class="blocker"><b>Red flags:</b> {{ match.red_flags|join('; ') }}</p>{% endif %}
+  </section>
+  {% endif %}
+
+  {% if droppable %}
+  <section>
+    <h2>Not pursuing?</h2>
+    <p class="muted" style="font-size:13px">Takes it off the shortlist for good, revokes any approval, and screens out reposts of the same role. You can undo it later.</p>
+    <form method="post" action="/status" class="row">
+      <input type="hidden" name="key" value="{{ key }}"><input type="hidden" name="token" value="{{ csrf }}">
+      <input type="hidden" name="new" value="not_pursuing">
+      <input name="note" placeholder="Why (e.g. {{ (match.red_flags[0] if match and match.red_flags else 'gaps: deep networking')[:40] }})" style="min-width:260px">
+      <button class="secondary">Not pursuing</button>
+    </form>
+  </section>
+  {% elif status.value == 'not_pursuing' %}
+  <section><h2>Not pursuing</h2><p>You dropped this one. To bring it back, set it to shortlisted below or run <code>jobpilot restore '{{ key }}'</code>.</p></section>
+  {% endif %}
+
+  {% if next %}
+  <section>
+    <h2>Update status</h2>
+    <form method="post" action="/status" class="row">
+      <input type="hidden" name="key" value="{{ key }}"><input type="hidden" name="token" value="{{ csrf }}">
+      <select name="new">{% for n in next %}<option value="{{ n }}">{{ n.replace('_',' ') }}</option>{% endfor %}</select>
+      <input name="note" placeholder="Note (recruiter, date…)"><button class="secondary">Save</button>
+    </form>
+  </section>
+  {% endif %}
+
+  <section><h2>History</h2>
+    <table>{% for e in events %}<tr><td class="muted" style="white-space:nowrap">{{ e.created_at[:16].replace('T',' ') }}</td>
+    <td>{{ e.kind }}</td><td>{{ (e.detail or '')[:120] }}</td></tr>{% endfor %}</table>
+  </section>
+</div>
+</div>
+{% endblock %}

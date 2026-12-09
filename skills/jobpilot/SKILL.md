@@ -1,0 +1,120 @@
+---
+name: jobpilot
+description: "Open-source AI job search agent: set up a search from the user's resume and plain-language preferences (roles, location, pay, company types), find matching jobs across company job boards and job sites, score fit, tailor a truthful resume and cover letter to a 90-95 ATS match, prepare interviews, and track applications, with the user's approval before anything is submitted. Use when the user wants to find jobs, set up or change their job search, shares a resume or job link, asks to tailor an application, check an ATS score, prep for an interview, or review their pipeline."
+license: MIT
+---
+
+# JobPilot
+
+JobPilot is a local command-line tool (`jobpilot`) plus this skill. You drive the CLI for the user and talk to
+them in plain language: they should never need to learn the commands or edit YAML unless they want to.
+
+Three rules hold in every step, whatever the user asks:
+1. **Nothing is submitted without the user's explicit approval** of the exact packet. Never run
+   `jobpilot submit` or approve on their behalf, and never click a final Submit in a browser yourself.
+2. **Nothing untrue goes into an application.** Facts come only from `data/profile.yaml` and what the user
+   tells you in this conversation. Reword and emphasize; never invent skills, metrics, titles or dates. If a
+   job needs something the profile doesn't show, say it's a gap; don't paper over it.
+3. **The user's data stays theirs.** It lives in their workspace (below), never inside the plugin folder,
+   and is never committed, uploaded or shared.
+
+## 0. Make sure JobPilot is installed
+
+Run `jobpilot where`. If the command isn't found, tell the user JobPilot is a small Python tool and ask
+before installing anything. With a yes, install it with whichever they have:
+
+```bash
+pipx install git+https://github.com/mtibebu/jobpilot      # or: uv tool install git+https://github.com/mtibebu/jobpilot
+playwright install chromium                                  # only needed for job sites and form filling
+```
+
+`jobpilot where` shows the workspace: `$JOBPILOT_HOME`, else the current folder if it has `config.yaml`,
+else `~/jobpilot`. Run every command so it resolves there (set `JOBPILOT_HOME` if the user keeps it elsewhere).
+
+Model calls (scoring, tailoring) need one of: `ANTHROPIC_API_KEY` in the environment (`llm.backend: api`), or
+the user's own Claude subscription through the Claude Code CLI (`jobpilot setup --backend claude_code`).
+`jobpilot doctor` checks the setup. Never ask the user to paste an API key into the chat; they set it in
+their shell.
+
+## 1. Set up the search from a conversation
+
+If `jobpilot where` says there's no workspace yet, or the user wants to change their search, follow
+[references/onboarding.md](references/onboarding.md). In short:
+
+1. `jobpilot init`
+2. **Resume.** Ask for their resume (an attached file, a path, or pasted text). Either run
+   `jobpilot profile-import <file>` (uses the model backend), or write `data/profile.yaml` yourself from
+   the resume: run `jobpilot profile-schema` for the fields, copy facts exactly, then `jobpilot profile-validate`.
+   Ask for anything forms need that a resume doesn't have: work authorization, sponsorship, and their
+   public projects (repo or package links) if any.
+3. **Preferences, in their words.** Ask, in one or two short messages, only what you don't know:
+   target roles; where they can work on-site or hybrid, and whether US-remote is OK; pay they're after;
+   company types or industries they prefer or never want; companies to avoid; whether they hold a
+   security clearance. Then translate the answers into one `jobpilot setup ...` call (the mapping is in the
+   onboarding reference) and read back the summary it prints, so they can correct anything.
+4. Optional: companies they already have in mind (`jobpilot find-board "Company"`, then `--company`), and
+   job sites (`--board name=URL`).
+
+Preferences are soft: they raise a job's rank. Only location, clearance, excluded companies and excluded
+company types filter jobs out. Say so if the user expects a "minimum salary" to hide jobs.
+
+## 2. Find and rank jobs
+
+| The user wants | Run |
+|---|---|
+| new jobs from company boards | `jobpilot discover` |
+| also job sites (LinkedIn, Built In, TrueUp, Wellfound, VC boards) | `jobpilot discover --browser --max-jobs 10` (opens a visible browser; they may need to sign in once with `jobpilot browser-login`) |
+| score what's new and shortlist the fits | `jobpilot match` |
+| the shortlist | `jobpilot list --status shortlisted` |
+| one job in detail | `jobpilot show '<key>'` |
+| a job from a link they pasted | `jobpilot add-url '<url>'`, then `jobpilot match` |
+| drop a job (gaps, red flags) | `jobpilot drop '<key>' -r "<their reason>"` |
+| everything at once | `jobpilot run` |
+
+Summarize results for the user: the top few roles, why each fits, the gaps, and the red flags. Don't paste
+raw tables unless they ask.
+
+## 3. Tailor an application (ATS 90-95, truthfully)
+
+`jobpilot tailor '<key>'` builds an evidence map (each requirement in the posting -> the user's proof), writes
+the resume and cover letter, removes stock AI phrasing, revises the resume toward a **90-95 ATS match**,
+and fact-checks everything against the profile. Then show the user:
+
+- the **ATS match** line and its **truthful ceiling**. When the ceiling is under 90, the posting asks for
+  skills the profile doesn't show. Name them, and ask whether any are true but missing from their profile
+  (if so: add them to `data/profile.yaml` and tailor again). Never add them to reach the number.
+- **blockers** (unsupported claims): these must be fixed before approval. Edit the text with the user, or
+  `jobpilot edit '<key>'`, then re-check.
+- review notes and the evidence map's suggestions.
+
+`jobpilot ats-score '<key>'` re-scores; `--resume <file>` scores any resume file against that job.
+
+## 4. Approval and submission (the user decides)
+
+`jobpilot review '<key>'` shows the exact packet. The user approves it themselves, in the terminal or in the
+dashboard (`jobpilot dashboard`, http://127.0.0.1:8765). `jobpilot prepare '<key>'` reads the employer's
+form first so the answers are part of what they approve. After approval, `jobpilot submit '<key>'` fills the
+form in a visible browser and the user clicks Submit (default mode). If they ask you to submit for them,
+explain that JobPilot is built so a person approves and submits every application.
+
+## 5. Interviews and tracking
+
+| The user wants | Run |
+|---|---|
+| interview prep for a role | `jobpilot prep '<key>'` (writes interview_prep.md: likely questions, answer outlines, their stories) |
+| mock interviews for a role | `jobpilot prep-kit '<key>'`: writes a prep kit for [technical-learning-lab](https://github.com/mtibebu/technical-learning-lab), whose `mock-interview` skill then practises with the user's real stories and gaps. Ask once where their clone is and save it with `jobpilot setup --lab-dir <path>`. If they don't have the lab, offer it, or give them the kit file to use with any interviewer |
+| their story library | `jobpilot stories` |
+| check LinkedIn/GitHub match their resume | `jobpilot consistency` |
+| record what happened | `jobpilot status '<key>' interviewing` (also: offer, declined, withdrawn) |
+| pipeline summary | `jobpilot stats`, `jobpilot export` |
+| a daily run | `jobpilot schedule install --at 07:30` (macOS) |
+
+## When things go wrong
+
+- A company board 404s: JobPilot suggests where it moved; offer to update with `jobpilot setup --company ...`.
+- A job site finds nothing: `jobpilot debug-board <name> '<url>'` saves what it saw to `data/debug/`.
+- The browser is "already open": the user closes JobPilot's Chrome window (or the PID it names).
+- A site shows a verification check (CAPTCHA): the user solves it in the open window. Never try to bypass it.
+
+All commands: [references/commands.md](references/commands.md). Settings: `jobpilot config show`,
+`jobpilot config set <dotted.key> <value>`.

@@ -1,0 +1,20 @@
+# Personal data: never commit
+data/
+config.yaml
+.env
+*.db
+applications.csv
+
+# Python
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+build/
+dist/
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
