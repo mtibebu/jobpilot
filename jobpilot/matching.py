@@ -228,6 +228,9 @@ def run_matching(settings: Settings, tracker: Tracker, profile: Profile, limit: 
         + (f" ({counts['repost_out']} reposts of roles you dropped)" if counts.get("repost_out") else "")
         + f"; {len(to_score)} need Claude" + (f", scoring {min(limit, len(to_score))} this run" if limit < len(to_score) else ""))
     to_score = to_score[:max(0, limit)]
+    if to_score:
+        from . import llm
+        llm.check_consent()             # before any job text is sent to the model backend
     excluded_types = set(settings.targets.preferences.exclude_company_types)
 
     stop = threading.Event()        # set by a worker the moment any call hits the usage limit

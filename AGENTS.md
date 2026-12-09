@@ -12,9 +12,13 @@ and ranking jobs, tailoring, ATS scores, interview prep and tracking.
 2. **Never put anything untrue in an application.** Facts come only from the user's `data/profile.yaml` and
    what they tell you. If a job needs something the profile doesn't show, it's a gap: say so.
 3. **Keep the user's data private.** It lives in their workspace (`jobpilot where`), never in this repo. Never
-   commit `config.yaml`, `data/`, resumes or `.env`, and never ask for API keys in chat.
+   commit `config.yaml`, `data/`, resumes or `.env`, and never ask for API keys in chat. Model calls send
+   their profile and job postings to the model backend: ask before the first one, and only after a clear yes
+   run `jobpilot setup --allow-model-calls` (JobPilot refuses model calls until then).
 4. **Never bypass bot checks or CAPTCHAs**, and keep browsing at a person's pace. Follow each site's terms.
-5. **Ask before installing software** (pipx/pip, Playwright browsers).
+5. **Ask before anything consequential**: installing software, a daily schedule, opening a signed-in
+   browser, tailoring or running many jobs, changing their pipeline or settings beyond what they said,
+   overwriting their files, deleting anything. The full list is in `skills/jobpilot/SKILL.md`, "Ask first".
 
 ## Working on the code
 

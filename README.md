@@ -16,7 +16,8 @@ architect roles, Austin or remote, $180K+, healthcare or fintech, no consulting 
   interviews, and **tracks** every application to an offer.
 
 It runs as a **Claude Code plugin** (or a skill for Codex and other agents) on top of a local command-line tool.
-You talk; the agent runs the commands. Your data stays on your machine.
+You talk; the agent runs the commands. Your data is stored on your machine; it's sent to your model provider
+only after you agree, and to an employer only in an application you approved ([Privacy](#privacy)).
 
 ```
 discover ─► match ──────────► tailor ──────────────► prepare form ─► ⛔ YOUR APPROVAL ─► submit ─────► track
@@ -109,6 +110,8 @@ What does leave your machine:
   through your Claude account (Claude Code). Their terms and your privacy settings with them apply. If you set
   `ANTHROPIC_BASE_URL`, calls go to that endpoint instead, and whoever runs it receives the text. `jobpilot doctor`
   shows the destination.
+- **Nothing goes to the model until you agree.** JobPilot refuses model calls until you run
+  `jobpilot setup --allow-model-calls` (or tell your agent yes when it asks); `--no-model-calls` turns it off.
 - **Resume import asks first.** `jobpilot profile-import` names the destination and sends nothing until you agree
   (or pass `--yes`). To avoid sending the resume for import, write `data/profile.yaml` yourself, or have your AI
   agent write it.

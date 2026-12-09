@@ -23,7 +23,7 @@ operator). Before running it:
 1. Tell the user, in one or two sentences, that their resume will be sent there and why (to extract the
    profile). `jobpilot doctor` prints the destination if you need it.
 2. Ask whether that's OK, and wait for a clear yes. Don't treat silence or "go ahead with setup" as consent.
-3. Only then run:
+3. Only then run (`--yes` covers this import only; later model calls still need section 4):
 
 ```bash
 jobpilot profile-import /path/to/resume.pdf --yes        # .pdf, .docx, .md, .txt; several files merge
@@ -85,7 +85,19 @@ again with just that option). It only changes what you pass, and refuses invalid
 Anything else: `jobpilot config set <dotted.key> <yaml value>` (e.g. `matching.shortlist_min 75`), validated
 the same way. Never edit `config.yaml` by rewriting it from memory; use these commands or a targeted edit.
 
-## 4. First run
+## 4. Agreement to model calls
+
+Scoring, tailoring and prep send the profile and job postings to the model backend. JobPilot refuses all
+model calls until the user agrees. Tell them in two or three sentences what goes where (`jobpilot doctor`
+prints the destination) and ask. Only after a clear yes:
+
+```bash
+jobpilot setup --allow-model-calls
+```
+
+Don't fold this into the preferences `setup` call unless they've already said yes to it.
+
+## 5. First run
 
 ```bash
 jobpilot doctor          # backend, browser, profile
@@ -93,5 +105,5 @@ jobpilot discover        # company boards (fast, no browser)
 jobpilot match           # score and shortlist
 ```
 
-Then show them the top of the shortlist and offer to tailor one. Suggest job sites (`discover --browser`)
-and a daily schedule once they've seen results they like.
+Then show them the top of the shortlist and offer to tailor one. Once they've seen results they like,
+offer job sites (`discover --browser`) and a daily schedule, and run them only if they say yes.

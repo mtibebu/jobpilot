@@ -28,6 +28,10 @@ class LLMError(RuntimeError):
     pass
 
 
+class ConsentNeeded(LLMError):
+    """Model calls would send the user's data to the backend, and they haven't agreed to that yet."""
+
+
 class UsageLimitError(LLMError):
     """Your plan's usage limit (claude_code) or the API's rate/credit limit was reached. Retrying now won't
     help; run again after the limit resets. `reset_hint` is the reset time if the message gave one."""
@@ -52,6 +56,8 @@ def as_usage_limit(text: str) -> UsageLimitError | None:
 
 _cfg = None
 _client = None
+_consent_override = False     # tests only
+_once = 0                     # >0 inside allowed_once()
 
 
 def configure(cfg: "LLM") -> None:
@@ -73,7 +79,9 @@ def backend() -> str:
 
 def destination() -> str:
     """Plain-language description of where model calls (and the text in them) are sent."""
-    base = os.environ.get("ANTHROPIC_BASE_URL", "").strip()
+    base = os.environ.get("ANTHROPIC_BASE_URL", "").strip().rstrip("/")
+    if base in ("https://api.anthropic.com", "https://api.anthropic.com/v1"):
+        base = ""
     custom = f" through the custom endpoint {base} (set by ANTHROPIC_BASE_URL)" if base else ""
     if backend() == "claude_code":
         return (f"Anthropic, via the Claude Code CLI signed in to your Claude account{custom}; "
@@ -82,16 +90,40 @@ def destination() -> str:
             "Anthropic's commercial terms apply" + ("; the operator of that endpoint also receives it" if base else ""))
 
 
+def consent_message() -> str:
+    return ("JobPilot's model calls send your resume/profile text and job postings to " + destination() + ". "
+            "Nothing has been sent. If that's OK, run `jobpilot setup --allow-model-calls` (an agent must ask "
+            "you first); you can turn it off again with --no-model-calls.")
+
+
+def check_consent() -> None:
+    if not (cfg().data_consent or _consent_override or _once):
+        raise ConsentNeeded(consent_message())
+
+
+class allowed_once:
+    """Allow model calls inside this block only (e.g. `profile-import --yes`), without saving consent."""
+    def __enter__(self):
+        global _once
+        _once += 1
+
+    def __exit__(self, *exc):
+        global _once
+        _once -= 1
+
+
 # ---------------------------------------------------------------- public API
 def structured(model: str, system: str, user: str, schema: type[T], max_tokens: int = 4000,
                tool_name: str = "submit") -> T:
     """Ask Claude for an object matching `schema`."""
+    check_consent()
     if backend() == "claude_code":
         return _cc_structured(model, system, user, schema)
     return _api_structured(model, system, user, schema, max_tokens, tool_name)
 
 
 def text(model: str, system: str, user: str, max_tokens: int = 4000) -> str:
+    check_consent()
     if backend() == "claude_code":
         return _cc_call(model, system, user)["result"].strip()
     resp = _api_create(model=model, max_tokens=max_tokens, system=system,
@@ -107,6 +139,7 @@ def j(o) -> str:
 def client():
     """Anthropic SDK client. Only valid on the api backend."""
     global _client
+    check_consent()
     if backend() != "api":
         raise LLMError("This feature needs llm.backend: api (it uses the Messages API directly).")
     if _client is None:

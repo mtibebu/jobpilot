@@ -1,7 +1,7 @@
 {
   "name": "jobpilot",
   "displayName": "JobPilot",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Open-source AI job search: set up from your resume and plain-language preferences, find matching jobs across company boards and job sites, tailor truthful applications to a 90-95 ATS match, prep interviews, track everything. You approve every submission.",
   "author": {
     "name": "Mesfin Tibebu",

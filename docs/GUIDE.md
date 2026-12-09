@@ -21,11 +21,12 @@ jobpilot profile-import resume.pdf                    # one or more resumes -> d
                                                      # (sends the text to your model backend; asks first)
 jobpilot setup --role "Machine Learning Engineer" --area "Austin, TX" --remote --min-base 180000 \
                --avoid-type consulting
+jobpilot setup --allow-model-calls                    # your OK to send profile + postings to the model
 ```
 
 Then:
 1. Open `data/profile.yaml` and fill in `work_authorization`, `needs_sponsorship` and `standard_answers` (`jobpilot profile-validate` lists what's missing). Application forms that ask about these stay blocked until you do. An AI assistant can also write the profile from your resume: `jobpilot profile-schema` gives it the fields.
-2. Pick a model backend (see [Model backend](#model-backend)) and check it with `jobpilot doctor --live`.
+2. Pick a model backend (see [Model backend](#model-backend)). `jobpilot doctor` shows where model calls go. Scoring, tailoring and prep send your profile and job postings there, so JobPilot makes no model call until you agree: `jobpilot setup --allow-model-calls` (turn it off with `--no-model-calls`). Then check the backend with `jobpilot doctor --live`.
 
 ### Your workspace
 

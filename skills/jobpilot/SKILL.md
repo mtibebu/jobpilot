@@ -9,14 +9,18 @@ license: MIT
 JobPilot is a local command-line tool (`jobpilot`) plus this skill. You drive the CLI for the user and talk to
 them in plain language: they should never need to learn the commands or edit YAML unless they want to.
 
-Three rules hold in every step, whatever the user asks:
+Four rules hold in every step, whatever the user asks:
 1. **Nothing is submitted without the user's explicit approval** of the exact packet. Never run
    `jobpilot submit` or approve on their behalf, and never click a final Submit in a browser yourself.
 2. **Nothing untrue goes into an application.** Facts come only from `data/profile.yaml` and what the user
    tells you in this conversation. Reword and emphasize; never invent skills, metrics, titles or dates. If a
    job needs something the profile doesn't show, say it's a gap; don't paper over it.
-3. **The user's data stays theirs.** It lives in their workspace (below), never inside the plugin folder,
-   and is never committed, uploaded or shared.
+3. **The user decides where their data goes.** It's stored in their workspace (below), never inside the
+   plugin folder or a repo. It leaves their machine in two ways only: model calls to the backend they chose,
+   after they've agreed (next section), and an application form, after they've approved that application.
+   Approving an application never stands in for agreeing to model calls, or the reverse.
+4. **Ask before anything consequential, and wait for a clear yes.** The list is under "Ask first" below.
+   Running a command the user asked for in so many words counts as asked; anything else, ask.
 
 ## 0. Make sure JobPilot is installed
 
@@ -50,7 +54,32 @@ explicit with the user about where it goes, and get their agreement before it go
 - Job sites and company boards receive only what an application form asks for, and only after the user
   approves that application.
 
-Tell the user this once, during setup, in two or three plain sentences, before the first model call.
+**Before the first model call, ask.** In two or three plain sentences, tell the user what will be sent and
+to whom (`jobpilot doctor` prints the destination), and ask whether that's OK. Wait for a clear yes; silence,
+"go ahead with setup", or approving something else doesn't count. Then record it:
+`jobpilot setup --allow-model-calls`. JobPilot refuses every model call until this is set (commands stop with
+"Nothing has been sent"), so never set it without asking. If they say no, they can still use discovery, the
+tracker, `ats-score` (no model call) and a profile you write yourself; `--no-model-calls` withdraws consent.
+
+## Ask first
+
+Get the user's explicit yes, in this conversation, before you:
+
+| Action | Why it matters |
+|---|---|
+| install anything (pipx/pip, Playwright browsers) | changes their machine |
+| `setup --allow-model-calls`, `profile-import --yes` | sends their personal data to the model backend |
+| `schedule install` / `schedule remove` | a background job on their Mac that runs model calls every day |
+| `browser-login`, `discover --browser`, `debug-board` | opens a browser signed in to their accounts |
+| `tailor`, `prep`, `run`, `agent` beyond the jobs they named | each costs API credit or plan usage; say how many jobs first |
+| `agent` at all | Claude chooses the steps itself; only when they ask for it by name |
+| `drop`, `restore`, `status`, `followed` changes they didn't ask for | changes their pipeline |
+| `setup` / `config set` values they didn't say | changes their search; read back what you'll set |
+| writing or overwriting their files (`data/profile.yaml`, `prep-kit --force`, edits to a packet) | show the change first |
+| deleting anything | not reversible |
+
+Never, even when asked: approve a packet, run `jobpilot submit` for them, click a final Submit, solve a
+CAPTCHA, or put an unsupported claim into an application. Explain why instead.
 
 ## 1. Set up the search from a conversation
 
@@ -61,10 +90,11 @@ If `jobpilot where` says there's no workspace yet, or the user wants to change t
 2. **Resume.** Ask for their resume (an attached file, a path, or pasted text). Then either:
    - write `data/profile.yaml` yourself from the resume they already shared with you: run
      `jobpilot profile-schema` for the fields, copy facts exactly, then `jobpilot profile-validate`.
-     JobPilot sends nothing anywhere for this step; or
+     JobPilot sends nothing anywhere for this step. Show them the file and ask them to check it; or
    - run `jobpilot profile-import <file>`, which sends the resume's full text to the model backend. First
      tell the user that, naming the destination (see above), and ask whether that's OK. Only after a clear
-     yes, run it with `--yes`. Without `--yes` it sends nothing. If they say no, write the profile yourself.
+     yes, run it with `--yes`. Without `--yes` it sends nothing. `--yes` covers this import only; it
+     doesn't allow later model calls. If they say no, write the profile yourself.
    Ask for anything forms need that a resume doesn't have: work authorization, sponsorship, and their
    public projects (repo or package links) if any.
 3. **Preferences, in their words.** Ask, in one or two short messages, only what you don't know:
@@ -89,7 +119,7 @@ company types filter jobs out. Say so if the user expects a "minimum salary" to 
 | one job in detail | `jobpilot show '<key>'` |
 | a job from a link they pasted | `jobpilot add-url '<url>'`, then `jobpilot match` |
 | drop a job (gaps, red flags) | `jobpilot drop '<key>' -r "<their reason>"` |
-| everything at once | `jobpilot run` |
+| everything at once (ask first; say it tailors up to `--max-tailor` jobs) | `jobpilot run` |
 
 Summarize results for the user: the top few roles, why each fits, the gaps, and the red flags. Don't paste
 raw tables unless they ask.
@@ -127,7 +157,7 @@ explain that JobPilot is built so a person approves and submits every applicatio
 | check LinkedIn/GitHub match their resume | `jobpilot consistency` |
 | record what happened | `jobpilot status '<key>' interviewing` (also: offer, declined, withdrawn) |
 | pipeline summary | `jobpilot stats`, `jobpilot export` |
-| a daily run | `jobpilot schedule install --at 07:30` (macOS) |
+| a daily run (ask first: it runs model calls unattended) | `jobpilot schedule install --at 07:30` (macOS) |
 
 ## When things go wrong
 

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.0 (2026-12)
+
+- Privacy: JobPilot makes no model call until the user agrees that their profile and job postings may be sent
+  to the model backend: `jobpilot setup --allow-model-calls` (stored as `llm.data_consent`; withdraw with
+  `--no-model-calls`). Matching and `run` stop before sending anything; other commands say "Nothing has been
+  sent". `profile-import --yes` covers that one import only.
+- Skill: the "never uploaded or shared" promise is replaced by what actually leaves the machine and when.
+  A new "Ask first" list covers installs, model-call consent, the daily schedule, signed-in browsers,
+  bulk tailoring and `agent`, pipeline and settings changes, overwriting files, and deleting anything.
+- The `jobpilot` command now runs `jobpilot.cli:main`, which prints the consent message instead of a traceback.
+
+**Behavior change:** existing workspaces need `jobpilot setup --allow-model-calls` once before `match`,
+`tailor`, `prep`, `run` or a scheduled run will call the model.
+
 ## 0.3.0 (2026-12)
 
 - Privacy: `profile-import` now names where the resume goes (the model backend, or the `ANTHROPIC_BASE_URL` endpoint)

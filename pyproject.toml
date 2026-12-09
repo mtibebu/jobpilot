@@ -1,6 +1,6 @@
 [project]
 name = "jobpilot-agent"
-version = "0.3.0"
+version = "0.4.0"
 description = "Open-source AI job search agent: find matching roles, tailor truthful applications to a 90-95 ATS match, approve every submission, track everything."
 readme = "README.md"
 license = {text = "MIT"}
@@ -38,7 +38,7 @@ Documentation = "https://github.com/mtibebu/jobpilot/blob/main/docs/GUIDE.md"
 Issues = "https://github.com/mtibebu/jobpilot/issues"
 
 [project.scripts]
-jobpilot = "jobpilot.cli:app"
+jobpilot = "jobpilot.cli:main"
 
 [build-system]
 requires = ["setuptools>=68"]

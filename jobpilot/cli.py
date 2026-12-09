@@ -90,6 +90,9 @@ def setup(
                                                  "(find it with jobpilot find-board)"),
     board: list[str] = typer.Option(None, help="Add a job-site search: 'name=URL' (any site; see README)"),
     lab_dir: str = typer.Option(None, help="Your technical-learning-lab clone, for interview prep kits"),
+    allow_model_calls: bool = typer.Option(None, "--allow-model-calls/--no-model-calls",
+                                           help="The user agrees that model calls may send their resume/profile "
+                                                "and job postings to the model backend (ask them first)"),
 ):
     """Set your search from plain answers: roles, where you can work, pay, company preferences. Built for AI
     assistants to call from a conversation; only the options you pass change. Prints the result."""
@@ -139,6 +142,8 @@ def setup(
         ch["llm.backend"] = backend
     if lab_dir:
         ch["interview.lab_dir"] = str(Path(lab_dir).expanduser())
+    if allow_model_calls is not None:
+        ch["llm.data_consent"] = allow_model_calls
     if company:
         items = []
         for c in company:
@@ -252,7 +257,8 @@ def profile_import(resumes: list[Path],
         if r.resolve() != dest.resolve():
             shutil.copy(r, dest)
         dests.append(dest)
-    p = import_resume(dests, s.profile_path, s.models.tailor)
+    with llm.allowed_once():
+        p = import_resume(dests, s.profile_path, s.models.tailor)
     typer.echo(f"Profile for {p.name}: {len(p.skills)} skills, {len(p.experience)} roles -> {s.profile_path}")
     typer.secho("Now open it and fill in work_authorization, needs_sponsorship and standard_answers.", fg="yellow")
 
@@ -938,5 +944,15 @@ def _print_blockers(packet):
         typer.secho("No blockers.", fg="green")
 
 
+def main() -> None:
+    """Console entry point: the CLI, with "the user hasn't agreed to model calls" shown as a plain message."""
+    from .llm import ConsentNeeded
+    try:
+        app()
+    except ConsentNeeded as e:
+        typer.secho(str(e), fg="yellow", err=True)
+        raise SystemExit(3)
+
+
 if __name__ == "__main__":
-    app()
+    main()

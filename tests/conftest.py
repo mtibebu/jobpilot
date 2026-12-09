@@ -4,7 +4,7 @@ and doesn't want consulting firms. JobPilot itself ships with no such defaults: 
 config.yaml. Tests that need something else set it explicitly."""
 import pytest
 
-from jobpilot import config, location
+from jobpilot import config, llm, location
 
 EXAMPLE_PREFERENCES = {
     "preferred_company_types": ["ai_startup", "ai_lab"],
@@ -17,6 +17,7 @@ EXAMPLE_PREFERENCES = {
 
 @pytest.fixture(autouse=True)
 def worked_example(monkeypatch):
+    monkeypatch.setattr(llm, "_consent_override", True)   # consent is tested on its own in test_privacy_consent
     monkeypatch.setattr(location, "DEFAULT_ONSITE_AREAS", list(location.EXAMPLE_DC_AREAS))
     fields = config.LocationPolicy.model_fields
     old_loc = fields["onsite_areas"].default_factory

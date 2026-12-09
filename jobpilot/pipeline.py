@@ -20,6 +20,8 @@ def run(settings: Settings, tracker: Tracker, max_tailor: int = 5, include_brows
     from .submit.forms import SUPPORTED, prepare
     from .tailor import PostingClosed, build_packet
 
+    from . import llm
+    llm.check_consent()                 # the run scores and tailors: stop before anything is sent
     profile = load_profile(settings.profile_path)
     report: dict = {"queued": [], "needs_you": [], "manual_apply": [], "errors": [], "closed": []}
 

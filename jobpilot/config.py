@@ -29,6 +29,9 @@ class LLM(BaseModel):
     timeout_s: int = 600                   # per call
     concurrency: int = 4                   # parallel scoring calls; keep low on a subscription
     ignore_api_key: bool = True            # claude_code: drop ANTHROPIC_API_KEY so your subscription is used
+    # The user agreed that model calls may send their resume/profile and job postings to this backend.
+    # Off until they say yes (`jobpilot setup --allow-model-calls`); every model call checks it.
+    data_consent: bool = False
 
 
 class Preferences(BaseModel):

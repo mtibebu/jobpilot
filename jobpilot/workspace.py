@@ -140,5 +140,7 @@ def summary(settings) -> list[str]:
     out.append("Never: " + (", ".join(excl) or "(nothing excluded)"))
     out.append(f"Companies followed: {len(settings.companies)}; job sites: "
                + (", ".join(settings.browser_boards) or "(none)"))
-    out.append(f"Model backend: {settings.llm.backend}")
+    out.append(f"Model backend: {settings.llm.backend}; model calls "
+               + ("allowed (the user agreed to send their profile and job postings to it)" if settings.llm.data_consent
+                  else "not allowed yet: nothing is sent until the user agrees (--allow-model-calls)"))
     return out
