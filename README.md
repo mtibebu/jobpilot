@@ -73,7 +73,7 @@ for Claude Desktop, ChatGPT and others.
 ### From the terminal
 
 ```bash
-pipx install git+https://github.com/mtibebu/jobpilot     # Python 3.11+
+pipx install jobpilot-agent     # Python 3.11+; the command is still `jobpilot`
 playwright install chromium                             # for job sites and form filling
 export ANTHROPIC_API_KEY=...                            # or: jobpilot setup --backend claude_code
 

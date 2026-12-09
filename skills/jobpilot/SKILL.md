@@ -24,7 +24,7 @@ Run `jobpilot where`. If the command isn't found, tell the user JobPilot is a sm
 before installing anything. With a yes, install it with whichever they have:
 
 ```bash
-pipx install git+https://github.com/mtibebu/jobpilot      # or: uv tool install git+https://github.com/mtibebu/jobpilot
+pipx install jobpilot-agent      # or: uv tool install jobpilot-agent
 playwright install chromium                                  # only needed for job sites and form filling
 ```
 

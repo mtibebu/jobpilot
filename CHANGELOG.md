@@ -2,7 +2,7 @@
 
 ## 0.2.0 (2026-12)
 
-First open-source release.
+First open-source release, on PyPI as `jobpilot-agent` (`pipx install jobpilot-agent`; the command is `jobpilot`).
 
 - Claude Code plugin and agent skill: set up a search from your resume and plain-language preferences, then
   find, tailor, prep and track by asking. Codex plugin and AGENTS.md for other agents.
@@ -17,3 +17,5 @@ First open-source release.
   prep-kit format, and indexes it in the lab's TRAINING.md.
 - Evidence maps, fact checking with claim repair, AI-phrasing pass, interview prep, consistency check, drop and
   restore, closed-posting detection, human approval gate, daily schedule (macOS).
+- Packaging: `python-multipart` is now a declared dependency (the dashboard's forms need it; CI failed without it).
+  GitHub Actions workflow publishes to PyPI on each release via trusted publishing.

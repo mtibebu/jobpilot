@@ -31,3 +31,26 @@ Most sites work with the general rules (`ensure_board` in `jobpilot/sources/brow
 run `jobpilot debug-board <name> '<url>'`, then add a `BoardSpec` with the site's job-link pattern, and a test
 against a saved fixture page. Update the Sources table in `docs/GUIDE.md` and the skill if the user-facing
 behaviour changes.
+
+## Releasing
+
+Releases go to PyPI as `jobpilot-agent` through `.github/workflows/publish.yml`, using PyPI trusted
+publishing (no API token in the repo).
+
+One-time setup:
+
+1. On pypi.org, open *Your account → Publishing → Add a new pending publisher*: project name
+   `jobpilot-agent`, owner `mtibebu`, repository `jobpilot`, workflow `publish.yml`, environment `pypi`.
+   (Optionally the same on test.pypi.org with environment `testpypi`.)
+2. In the GitHub repo, *Settings → Environments*, create `pypi` (and `testpypi` if used). Adding yourself as a
+   required reviewer on `pypi` gives you one last confirmation before anything is uploaded.
+
+Each release:
+
+1. Bump `version` in `pyproject.toml` and add a `CHANGELOG.md` entry.
+2. Commit, then tag and publish a GitHub release whose tag is `v<version>` (for example `v0.2.0`).
+   The workflow runs the tests, checks the tag matches the version, builds, and uploads to PyPI.
+
+To try the pipeline first, run the workflow by hand (*Actions → publish → Run workflow*) with target
+`testpypi`.
+

@@ -14,7 +14,7 @@ discover ─► match ──────────► tailor ─────�
 ## Setup
 
 ```bash
-pipx install git+https://github.com/mtibebu/jobpilot   # or: pip install -e . in a clone
+pipx install jobpilot-agent   # or: pip install -e . in a clone
 playwright install chromium                           # for job sites and form filling
 jobpilot init                                         # creates your workspace (~/jobpilot by default)
 jobpilot profile-import resume.pdf                    # one or more resumes -> data/profile.yaml
