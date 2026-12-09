@@ -71,6 +71,17 @@ def backend() -> str:
     return cfg().backend
 
 
+def destination() -> str:
+    """Plain-language description of where model calls (and the text in them) are sent."""
+    base = os.environ.get("ANTHROPIC_BASE_URL", "").strip()
+    custom = f" through the custom endpoint {base} (set by ANTHROPIC_BASE_URL)" if base else ""
+    if backend() == "claude_code":
+        return (f"Anthropic, via the Claude Code CLI signed in to your Claude account{custom}; "
+                "Anthropic's consumer terms and your Claude privacy settings apply")
+    return (f"the Anthropic API{custom or ' (api.anthropic.com)'}, using your ANTHROPIC_API_KEY; "
+            "Anthropic's commercial terms apply" + ("; the operator of that endpoint also receives it" if base else ""))
+
+
 # ---------------------------------------------------------------- public API
 def structured(model: str, system: str, user: str, schema: type[T], max_tokens: int = 4000,
                tool_name: str = "submit") -> T:

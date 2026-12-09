@@ -15,13 +15,23 @@ jobpilot init        # creates config.yaml and data/ there (safe to run again)
 
 `data/profile.yaml` is the only source tailoring may draw on, so it must be accurate and complete.
 
-**Option A: JobPilot reads the resume** (needs the model backend set up):
+**Option A: JobPilot reads the resume.** This sends the resume's full text (name, contact details,
+employment and education history) to the configured model backend: the Anthropic API with the user's key,
+or Anthropic through their Claude account, or whatever endpoint `ANTHROPIC_BASE_URL` points to (and so its
+operator). Before running it:
+
+1. Tell the user, in one or two sentences, that their resume will be sent there and why (to extract the
+   profile). `jobpilot doctor` prints the destination if you need it.
+2. Ask whether that's OK, and wait for a clear yes. Don't treat silence or "go ahead with setup" as consent.
+3. Only then run:
 
 ```bash
-jobpilot profile-import /path/to/resume.pdf              # .pdf, .docx, .md, .txt; several files merge
+jobpilot profile-import /path/to/resume.pdf --yes        # .pdf, .docx, .md, .txt; several files merge
 ```
 
-**Option B: you write it** (works anywhere, no API key in JobPilot needed):
+Without `--yes`, the command prints the destination and sends nothing. If the user declines, use Option B.
+
+**Option B: you write it** (JobPilot sends nothing; works with no API key):
 
 1. `jobpilot profile-schema` prints the fields.
 2. Read the resume they attached or pasted. Copy facts exactly: titles, employers, dates, bullets, numbers,

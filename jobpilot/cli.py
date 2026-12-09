@@ -225,10 +225,26 @@ def profile_validate():
 
 
 @app.command("profile-import")
-def profile_import(resumes: list[Path]):
-    """Parse one or more resume variants into data/profile.yaml (review and edit it afterwards)."""
+def profile_import(resumes: list[Path],
+                   yes: bool = typer.Option(False, "--yes", "-y",
+                                            help="The user has agreed to send the resume text to the model backend")):
+    """Parse one or more resume variants into data/profile.yaml (review and edit it afterwards).
+
+    Sends the full resume text to the configured model backend; asks first unless --yes."""
+    from . import llm
     from .profile import import_resume
     s, _ = _ctx()
+    names = ", ".join(r.name for r in resumes)
+    typer.secho(f"profile-import sends the full text of {names} (name, contact details, employment and education "
+                f"history) to {llm.destination()}.", fg="yellow")
+    if not yes:
+        if not sys.stdin.isatty():
+            typer.echo("Nothing sent. Re-run with --yes once the user has agreed, or write data/profile.yaml "
+                       "yourself (jobpilot profile-schema) so the resume isn't sent anywhere by JobPilot.")
+            raise typer.Exit(2)
+        if not typer.confirm("Send it?", default=False):
+            typer.echo("Nothing sent.")
+            raise typer.Exit(1)
     dests = []
     for r in resumes:
         dest = s.data_dir / "resumes" / r.name
@@ -650,6 +666,7 @@ def doctor(live: bool = typer.Option(False, help="Also make one tiny model call 
     from . import llm
     s, _ = _ctx()
     typer.echo(f"Backend: {s.llm.backend}")
+    typer.echo(f"Model calls send their text (your profile, resume, job postings) to {llm.destination()}.")
     ok_all = True
     for name, ok, detail in llm.doctor():
         ok_all &= ok

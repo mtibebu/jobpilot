@@ -36,15 +36,35 @@ the user's own Claude subscription through the Claude Code CLI (`jobpilot setup 
 `jobpilot doctor` checks the setup. Never ask the user to paste an API key into the chat; they set it in
 their shell.
 
+## Your user's data: what leaves their machine
+
+A resume and profile hold personal data: name, contact details, employment and education history. Be
+explicit with the user about where it goes, and get their agreement before it goes anywhere new.
+
+- JobPilot stores everything locally in the workspace. It has no telemetry and no server of its own.
+- Every model call (profile import, scoring, tailoring, ATS revision, interview prep) sends text to the
+  configured model backend: the Anthropic API with their key (`api`), or Anthropic through their Claude
+  account (`claude_code`). If `ANTHROPIC_BASE_URL` is set, calls go to that endpoint instead, and its
+  operator receives the text too. `jobpilot doctor` and `profile-import` print the destination.
+- Scoring sends their profile with each job posting; tailoring sends the profile and resume.
+- Job sites and company boards receive only what an application form asks for, and only after the user
+  approves that application.
+
+Tell the user this once, during setup, in two or three plain sentences, before the first model call.
+
 ## 1. Set up the search from a conversation
 
 If `jobpilot where` says there's no workspace yet, or the user wants to change their search, follow
 [references/onboarding.md](references/onboarding.md). In short:
 
 1. `jobpilot init`
-2. **Resume.** Ask for their resume (an attached file, a path, or pasted text). Either run
-   `jobpilot profile-import <file>` (uses the model backend), or write `data/profile.yaml` yourself from
-   the resume: run `jobpilot profile-schema` for the fields, copy facts exactly, then `jobpilot profile-validate`.
+2. **Resume.** Ask for their resume (an attached file, a path, or pasted text). Then either:
+   - write `data/profile.yaml` yourself from the resume they already shared with you: run
+     `jobpilot profile-schema` for the fields, copy facts exactly, then `jobpilot profile-validate`.
+     JobPilot sends nothing anywhere for this step; or
+   - run `jobpilot profile-import <file>`, which sends the resume's full text to the model backend. First
+     tell the user that, naming the destination (see above), and ask whether that's OK. Only after a clear
+     yes, run it with `--yes`. Without `--yes` it sends nothing. If they say no, write the profile yourself.
    Ask for anything forms need that a resume doesn't have: work authorization, sponsorship, and their
    public projects (repo or package links) if any.
 3. **Preferences, in their words.** Ask, in one or two short messages, only what you don't know:

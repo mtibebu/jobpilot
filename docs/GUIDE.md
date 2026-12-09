@@ -18,6 +18,7 @@ pipx install jobpilot-agent   # or: pip install -e . in a clone
 playwright install chromium                           # for job sites and form filling
 jobpilot init                                         # creates your workspace (~/jobpilot by default)
 jobpilot profile-import resume.pdf                    # one or more resumes -> data/profile.yaml
+                                                     # (sends the text to your model backend; asks first)
 jobpilot setup --role "Machine Learning Engineer" --area "Austin, TX" --remote --min-base 180000 \
                --avoid-type consulting
 ```

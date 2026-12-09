@@ -78,7 +78,7 @@ playwright install chromium                             # for job sites and form
 export ANTHROPIC_API_KEY=...                            # or: jobpilot setup --backend claude_code
 
 jobpilot init                                           # your workspace: ~/jobpilot
-jobpilot profile-import resume.pdf                      # -> data/profile.yaml (review it)
+jobpilot profile-import resume.pdf                      # sends it to your model backend, asks first; -> data/profile.yaml
 jobpilot setup --role "Machine Learning Engineer" --area "Austin, TX" --remote \
                --min-base 180000 --industry healthcare --avoid-type consulting
 jobpilot discover && jobpilot match                     # find and shortlist
@@ -99,9 +99,20 @@ The [user guide](docs/GUIDE.md) covers every command and setting.
 
 ## Privacy
 
-Everything runs locally. Your resume, profile, tracker and applications live in your workspace (`~/jobpilot`
-by default), outside the code, with a `.gitignore` that keeps them out of any repo. There's no telemetry. Model
-calls go to the provider you configure, under their terms.
+Everything is stored locally. Your resume, profile, tracker and applications live in your workspace
+(`~/jobpilot` by default), outside the code, with a `.gitignore` that keeps them out of any repo. There's no
+telemetry and no JobPilot server.
+
+What does leave your machine:
+- **Model calls.** Importing your resume, scoring jobs, tailoring and interview prep send your resume or profile
+  text, with the job posting, to the model backend you configure: the Anthropic API with your key, or Anthropic
+  through your Claude account (Claude Code). Their terms and your privacy settings with them apply. If you set
+  `ANTHROPIC_BASE_URL`, calls go to that endpoint instead, and whoever runs it receives the text. `jobpilot doctor`
+  shows the destination.
+- **Resume import asks first.** `jobpilot profile-import` names the destination and sends nothing until you agree
+  (or pass `--yes`). To avoid sending the resume for import, write `data/profile.yaml` yourself, or have your AI
+  agent write it.
+- **Applications.** Job sites receive what their application forms ask for, only after you approve each one.
 
 ## Responsible use
 
