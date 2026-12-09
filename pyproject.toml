@@ -1,6 +1,6 @@
 [project]
 name = "jobpilot-agent"
-version = "0.2.0"
+version = "0.3.0"
 description = "Open-source AI job search agent: find matching roles, tailor truthful applications to a 90-95 ATS match, approve every submission, track everything."
 readme = "README.md"
 license = {text = "MIT"}

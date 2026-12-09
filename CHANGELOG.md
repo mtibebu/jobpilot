@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 (2026-12)
+
+- Privacy: `profile-import` now names where the resume goes (the model backend, or the `ANTHROPIC_BASE_URL` endpoint)
+  and sends nothing without consent (`--yes` or an interactive yes). The skill tells the agent to explain this
+  and get the user's agreement first; `doctor` and the README say what leaves your machine.
+  **Behavior change:** scripts that run `profile-import` unattended must add `--yes`.
+
 ## 0.2.0 (2026-12)
 
 First open-source release, on PyPI as `jobpilot-agent` (`pipx install jobpilot-agent`; the command is `jobpilot`).
@@ -17,8 +24,5 @@ First open-source release, on PyPI as `jobpilot-agent` (`pipx install jobpilot-a
   prep-kit format, and indexes it in the lab's TRAINING.md.
 - Evidence maps, fact checking with claim repair, AI-phrasing pass, interview prep, consistency check, drop and
   restore, closed-posting detection, human approval gate, daily schedule (macOS).
-- Privacy: `profile-import` names where the resume goes (the model backend, or the `ANTHROPIC_BASE_URL` endpoint)
-  and sends nothing without consent (`--yes` or an interactive yes). The skill tells the agent to explain this
-  and get the user's agreement first; `doctor` and the README say what leaves your machine.
 - Packaging: `python-multipart` is now a declared dependency (the dashboard's forms need it; CI failed without it).
   GitHub Actions workflow publishes to PyPI on each release via trusted publishing.
