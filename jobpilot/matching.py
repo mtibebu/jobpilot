@@ -102,7 +102,9 @@ Use 'unknown' rather than guessing.
 Finally judge LOCATION against <candidate_location>, using the job's location and the posting text:
 - location_fit = eligible: the candidate can do this job from where they are (on-site/hybrid in their area,
   or remote from anywhere in the US, or remote scoped to the candidate's own state).
-- ineligible: it requires on-site or hybrid work somewhere else, relocation, or remote work only from
+  If the job offers several offices, one of them being in a listed area is enough. Judge by the listed
+  areas, not by the home address in the profile.
+- ineligible: every option requires on-site or hybrid work outside the listed areas, or remote work only from
   outside the US or from specific other states.
 - unclear: the posting doesn't say enough.
 - location_note: the deciding evidence in a few words (e.g. "hybrid 3 days/week in NYC", "remote, US").
@@ -152,22 +154,36 @@ def apply_preferences(r: MatchResult, p: Preferences) -> MatchResult:
 _SKIPPED = object()     # job not attempted because the usage limit was already hit
 
 
+def location_blocks(res: MatchResult, job: Job, settings: Settings) -> str | None:
+    """Claude's reading of the location, applied to your rules. If the job's listed location names one of your
+    areas, an "ineligible" reading contradicts the listing: keep the job and flag it instead of hiding it."""
+    pol = settings.targets.location
+    if not pol.enforce:
+        return None
+    if res.location_fit == "ineligible":
+        v, why = location_verdict(job.location, job.remote, pol.onsite_areas, pol.allow_us_remote)
+        if v == "ok" and why.startswith("in your area"):
+            flag = f"Check location: {res.location_note or job.location}"
+            if flag not in res.red_flags:
+                res.red_flags.append(flag)
+            return None
+        return f"location: {res.location_note or job.location or 'not in your area'}"
+    if res.location_fit == "unclear" and not pol.keep_unclear:
+        return f"location: unclear: {res.location_note or job.location or 'not stated'}"
+    return None
+
+
 def recheck_tracked(settings: Settings, tracker: Tracker, log=print) -> int:
     """Apply the current exclusion, location and clearance rules to jobs scored earlier. Shortlisted jobs that no longer
     qualify are screened out; ones further along (tailored, awaiting approval, approved) are only reported,
     since you may have work in them."""
-    pol = settings.targets.location
 
     def reason_for(key):
         job, _ = tracker.get_job(key)
         r = hard_exclusion(job, settings)          # free rules, applied to the posting text
         m = None if r else tracker.get_match(key)  # then what Claude concluded when it scored the job
         if m:
-            r = clearance_blocks(m, settings)
-            if not r and pol.enforce and m.location_fit == "ineligible":
-                r = f"location: {m.location_note or 'not in your area'}"
-            elif not r and pol.enforce and m.location_fit == "unclear" and not pol.keep_unclear:
-                r = f"location unclear: {m.location_note}"
+            r = clearance_blocks(m, settings) or location_blocks(m, job, settings)
         return job, r
 
     removed = []
@@ -255,17 +271,17 @@ def run_matching(settings: Settings, tracker: Tracker, profile: Profile, limit: 
             res.red_flags.append(f"Location unclear: {res.location_note or job.location or 'not stated'}")
         if settings.targets.clearance.enforce and res.clearance == "obtainable":
             res.red_flags.append(f"Requires eligibility to obtain a {res.clearance_level or 'security'} clearance")
+        off_area = location_blocks(res, job, settings)      # may add a flag, so before saving
         tracker.save_match(job.key, overlap, res, settings.models.score)
         blocked = clearance_blocks(res, settings)
         if blocked:
             tracker.set_status(job.key, Status.SCREENED_OUT, blocked)
             counts["screened_out"] += 1
             return blocked
-        if pol.enforce and (res.location_fit == "ineligible" or (res.location_fit == "unclear" and not pol.keep_unclear)):
-            note = res.location_note or job.location or "location"
-            tracker.set_status(job.key, Status.SCREENED_OUT, f"location: {note}")
+        if off_area:
+            tracker.set_status(job.key, Status.SCREENED_OUT, off_area)
             counts["screened_out"] += 1
-            return f"outside your locations ({note[:50]})"
+            return f"outside your locations ({off_area.removeprefix('location: ')[:50]})"
         if res.company_type in excluded_types:
             tracker.set_status(job.key, Status.SCREENED_OUT, f"excluded company type: {res.company_type}")
             counts["screened_out"] += 1

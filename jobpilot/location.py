@@ -345,4 +345,5 @@ def describe_policy(onsite_areas, allow_us_remote: bool = True, extra_home_state
     return (f"The candidate can only take roles that are on-site or hybrid in: {areas}"
             + (f"; or fully remote from anywhere in the United States{scoped}." if allow_us_remote else
                (f"; or remote scoped to {' or '.join(ABBR_STATE[h] for h in home)}." if home else "."))
-            + " They will not relocate.")
+            + " They chose these areas themselves, so every one of them is fine even if their home address is "
+              "elsewhere; they will not relocate or commute anywhere else.")

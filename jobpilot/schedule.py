@@ -59,7 +59,9 @@ def build_plist(project_dir: Path, config_path: Path, times: list[tuple[int, int
         "Label": LABEL,
         "ProgramArguments": args,
         "WorkingDirectory": str(project_dir),
-        "EnvironmentVariables": {"JOBPILOT_CONFIG": str(config_path), "PATH": _path_env(claude_path)},
+        "EnvironmentVariables": {"JOBPILOT_CONFIG": str(config_path), "PATH": _path_env(claude_path),
+                                 # don't let a jobpilot/ source folder in the workspace shadow this install
+                                 "PYTHONSAFEPATH": "1"},
         "StartCalendarInterval": [{"Hour": h, "Minute": m} for h, m in times],
         "StandardOutPath": str(log_dir / "launchd.log"),
         "StandardErrorPath": str(log_dir / "launchd.log"),

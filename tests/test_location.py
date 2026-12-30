@@ -191,3 +191,17 @@ def test_limit_zero_still_runs_free_checks_and_counts_honestly(tmp_path, monkeyp
     assert any("8 of 10 unscored jobs dropped without Claude" in l and "2 need Claude" in l for l in logs)
     assert match_summary(c) == ("Removed 1 from the shortlist, dropped 8 unscored jobs (8 for location), "
                                 "scored 0 with Claude, shortlisted 0, 2 still need Claude")
+
+
+def test_ineligible_reading_cannot_hide_a_job_listed_in_your_area(tmp_path, monkeypatch):
+    t = Tracker(tmp_path / "t.db")
+    t.upsert_job(mkjob("dc", company="InArea", location="Washington, DC"))
+    t.upsert_job(mkjob("us", company="NotListed", location="United States"))
+    monkeypatch.setattr(matching.llm, "structured", lambda *a, **k: MatchResult(
+        score=85, matched_skills=[], missing_skills=[], seniority_fit="ok", rationale="",
+        location_fit="ineligible", location_note="hybrid"))
+    for _ in range(2):                                  # the second pass rechecks the saved shortlist
+        matching.run_matching(settings(), t, PROFILE, log=lambda *_: None)
+        short = t.list_jobs([Status.SHORTLISTED])
+        assert {r["company"] for r in short} == {"InArea"}
+    assert sum("Check location" in f for f in t.get_match(short[0]["key"]).red_flags) == 1

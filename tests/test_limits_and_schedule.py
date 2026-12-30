@@ -256,3 +256,9 @@ def test_reinstall_unloads_then_loads(tmp_path, mac):
     st = schedule.status()
     assert st["times"] == ["06:00", "18:00"] and st["discover"] and st["loaded"]
     assert schedule.remove() and not fake.loaded and schedule.status() == {"installed": False}
+
+
+def test_schedule_ignores_source_folder_in_workspace(tmp_path):
+    from jobpilot.schedule import build_plist
+    d = build_plist(tmp_path, tmp_path / "config.yaml", [(1, 30)], True, "claude", tmp_path)
+    assert d["EnvironmentVariables"]["PYTHONSAFEPATH"] == "1"
