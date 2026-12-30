@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.4.1 (2026-12)
+## 0.4.2 (2026-12)
+
+0.4.1 was tagged but never published to PyPI; its fixes are in this release.
 
 - Matching: a job whose listed location is in one of your areas is no longer hidden when scoring misreads its
   location. It's kept with a "Check location" flag. Any listed area counts, wherever your home address is.
