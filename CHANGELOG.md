@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.1 (2026-12)
+
+- Matching: a job whose listed location is in one of your areas is no longer hidden when scoring misreads its
+  location. It's kept with a "Check location" flag. Any listed area counts, wherever your home address is.
+- Schedule: the daily run always uses the installed release, even if the workspace has a `jobpilot/` source
+  folder. Run `jobpilot schedule install` again (with your usual options) to update an existing schedule.
+
 ## 0.4.0 (2026-12)
 
 - Privacy: JobPilot makes no model call until the user agrees that their profile and job postings may be sent
